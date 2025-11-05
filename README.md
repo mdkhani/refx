@@ -27,6 +27,7 @@ This library is intended for robotics engineers, researchers, and students worki
   * **Mathematical Correctness**: A strict semantic distinction is enforced between absolute positions (`Coordinate3D`) and displacement vectors (`Vector3D`). Operations are designed to reflect their true mathematical meaning.
   * **High-Fidelity Models**: Includes standard geodetic models (WGS-84), gravity models, and a concrete implementation of the World Magnetic Model (WMM2020) for high-accuracy applications.
   * **Compile-Time Dispatch**: A powerful template-based system automatically selects the correct mathematical logic for linear vs. angular coordinates, ensuring correctness for geodetic calculations.
+  * **SIMD Optimizations**: Optional SIMD (SSE, AVX, NEON) support provides 2-4x performance improvements for vector operations. Automatically detected and enabled at compile time. See [SIMD Documentation](docs/SIMD.md) for details.
 
 ## Ecosystem Integration
 refx is designed to be a self-contained, lightweight library. However, for maximum utility, it provides optional, first-class support for **Eigen3**.

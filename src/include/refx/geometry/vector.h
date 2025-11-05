@@ -10,6 +10,11 @@
 #include "internal/operators.h"
 #include "internal/vector_base.h"
 
+// Conditionally include SIMD operations if support is enabled
+#ifdef REFX_ENABLE_SIMD_SUPPORT
+#include "internal/simd_ops.h"
+#endif
+
 /**
  * @file vector.h
  * @brief Defines a compile-time, frame-aware 3D vector class and its specializations.
@@ -853,7 +858,7 @@ Vector3D<Frame, T> operator/(T a, const Vector3D<Frame, T>& b) {
 /**
  * @brief Computes the geometric cross product of two vectors.
  * @details The cross product produces a new vector that is orthogonal to both input
- * vectors, following the right-hand rule.
+ * vectors, following the right-hand rule. SIMD optimizations are applied when available.
  *
  * @tparam Frame The shared reference frame of the vectors.
  * @tparam T The scalar type.
@@ -869,12 +874,20 @@ template <typename Frame1, typename Frame2, typename T>
 Vector3D<Frame1, T> cross(const Vector3D<Frame1, T>& a, const Vector3D<Frame2, T>& b) {
     internal::FrameValidator<Frame1, Frame2>::validate();
     internal::FrameDirectionalAxisValidator<Frame1>::validate();
+#ifdef REFX_ENABLE_SIMD_SUPPORT
+    std::array<T, 3> a_data = {a.x(), a.y(), a.z()};
+    std::array<T, 3> b_data = {b.x(), b.y(), b.z()};
+    auto result = internal::simd_vec3_cross(a_data, b_data);
+    return Vector3D<Frame1, T>(result[0], result[1], result[2]);
+#else
     return Vector3D<Frame1, T>(a.y() * b.z() - a.z() * b.y(), a.z() * b.x() - a.x() * b.z(),
                                a.x() * b.y() - a.y() * b.x());
+#endif
 }
 
 /**
  * @brief Computes the geometric dot product of two vectors.
+ * @details SIMD optimizations are applied when available for improved performance.
  *
  * @tparam Frame The shared reference frame of the vectors.
  * @tparam T The scalar type.
@@ -890,7 +903,13 @@ template <typename Frame1, typename Frame2, typename T>
 T dot(const Vector3D<Frame1, T>& a, const Vector3D<Frame2, T>& b) {
     internal::FrameValidator<Frame1, Frame2>::validate();
     internal::FrameDirectionalAxisValidator<Frame1>::validate();
+#ifdef REFX_ENABLE_SIMD_SUPPORT
+    std::array<T, 3> a_data = {a.x(), a.y(), a.z()};
+    std::array<T, 3> b_data = {b.x(), b.y(), b.z()};
+    return internal::simd_vec3_dot(a_data, b_data);
+#else
     return T(a.x() * b.x() + a.y() * b.y() + a.z() * b.z());
+#endif
 }
 
 }  // namespace refx

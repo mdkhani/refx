@@ -17,6 +17,11 @@
 // ---------------------- Frame Transformations Testing ----------------------
 //
 #include "include/transformations/test_transformations.hpp"
+
+//
+// ---------------------- SIMD Operations Testing ----------------------
+//
+#include "include/math/test_simd.hpp"
 /**
  * @brief Main function to run all Google Test suites.
  */

@@ -12,6 +12,11 @@
 #include <Eigen/Dense>
 #endif
 
+// Conditionally include SIMD operations if support is enabled
+#ifdef REFX_ENABLE_SIMD_SUPPORT
+#include "simd_ops.h"
+#endif
+
 /**
  * @file vector_base.h
  * @brief Defines the low-level, non-frame-aware base classes for vector storage.
@@ -130,11 +135,25 @@ struct VectorContainerXD {
 
     /// @brief Computes the L2 norm (magnitude) of the vector.
     T norm() const {
+#ifdef REFX_ENABLE_SIMD_SUPPORT
+        // Use SIMD-optimized norm for 3D vectors
+        if constexpr (D == 3) {
+            return simd_vec3_norm(this->data);
+        } else {
+            // Fallback for non-3D vectors
+            T norm_sq = 0;
+            for (const auto& elem : this->data) {
+                norm_sq += elem * elem;
+            }
+            return std::sqrt(norm_sq);
+        }
+#else
         T norm_sq = 0;
         for (const auto& elem : this->data) {
             norm_sq += elem * elem;
         }
         return std::sqrt(norm_sq);
+#endif
     }
 
 #ifdef REFX_ENABLE_EIGEN_SUPPORT

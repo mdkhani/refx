@@ -20,7 +20,10 @@ endif()
 
 # Enable/Disable Eigen Detection
 set(REFX_ENABLE_EIGEN_DETECTION ON CACHE BOOL "Enable the dection of Eigen3 Library")
- 
+
+# Enable/Disable SIMD Optimizations
+option(REFX_ENABLE_SIMD "Enable SIMD optimizations (SSE/AVX/NEON)" ON)
+
 add_subdirectory(src)
 
 

@@ -20,4 +20,8 @@ gtest_discover_tests(test_example)
 add_executable(doc_test_code doc_test_code/main.cpp)
 target_link_libraries(doc_test_code PRIVATE refx)
 
+# SIMD Benchmark executable
+add_executable(benchmark_simd benchmark_simd.cpp)
+target_link_libraries(benchmark_simd PRIVATE refx)
+
 
